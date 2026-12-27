@@ -1,19 +1,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<body style="font-family:sans-serif;text-align:center">
+<style>
+body{margin:0;padding:20px;text-align:center;
+ font-family:sans-serif;color:white;
+ background:linear-gradient(#1e3a8a,#0f172a)}
+.box{display:inline-block;width:60px;margin:3px;
+ padding:10px;border-radius:12px;background:#0004}
+.box b{display:block;font-size:26px;color:#38bdf8}
+#menu{position:fixed;bottom:0;left:0;right:0;
+ display:flex;background:#020617}
+#menu button{flex:1;padding:18px;border:0;
+ background:none;color:white}
+#menu button.on{color:#38bdf8}
+</style>
+
 <p>DEMO: practice only</p>
-<h1 id="t"></h1>
-<p style="font-size:80px">🚗</p>
-<button id="b" style="font-size:20px"></button>
+<h2 id="page"></h2>
+<p style="font-size:80px">🚙</p>
+<div id="clock"></div>
+<div id="menu"></div>
+
 <script>
 const words = {
-  om: ["Konkolaataa shaakalaa", "Yaali"],
-  am: ["የመለማመጃ መኪና", "ይሞክሩ"],
-  en: ["Practice Car", "Try"]
+ om:[["Mana","Konkolaataa","Eenyummaa"],
+     ["Guyyaa","Sa'aatii","Daqiiqaa","Sekondii"]],
+ am:[["መነሻ","መኪናዎች","መገለጫ"],
+     ["ቀን","ሰዓት","ደቂቃ","ሰከንድ"]],
+ en:[["Home","Cars","Profile"],
+     ["Days","Hours","Min","Sec"]]
 };
 const lang = new URLSearchParams(location.search).get("lang");
-const w = words[lang] || words.en;
-t.textContent = w[0];
-b.textContent = w[1];
-b.onclick = () => b.textContent = "✅ Demo";
+const [tabs, units] = words[lang] || words.en;
+
+// countdown end date
+const end = new Date("2027-01-10T18:00:00+03:00");
+
+function tick(){
+ let s = Math.max(0, Math.floor((end - Date.now())/1000));
+ const v = [s/86400, s/3600%24, s/60%60, s%60];
+ clock.innerHTML = v.map((n,i) =>
+  <div class="box"><b>${Math.floor(n)}</b>${units[i]}</div>
+ ).join("");
+}
+tick(); setInterval(tick, 1000);
+
+tabs.forEach((text,i) => {
+ const btn = document.createElement("button");
+ btn.textContent = text;
+ btn.onclick = () => {
+  page.textContent = text;
+  clock.hidden = i !== 0;
+  for (const x of menu.children) x.className = "";
+  btn.className = "on";
+ };
+ menu.append(btn);
+});
+menu.children[0].click();
 </script>
