@@ -1,0 +1,19 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<body style="font-family:sans-serif;text-align:center">
+<p>DEMO: practice only</p>
+<h1 id="t"></h1>
+<p style="font-size:80px">🚗</p>
+<button id="b" style="font-size:20px"></button>
+<script>
+const words = {
+  om: ["Konkolaataa shaakalaa", "Yaali"],
+  am: ["የመለማመጃ መኪና", "ይሞክሩ"],
+  en: ["Practice Car", "Try"]
+};
+const lang = new URLSearchParams(location.search).get("lang");
+const w = words[lang] || words.en;
+t.textContent = w[0];
+b.textContent = w[1];
+b.onclick = () => b.textContent = "✅ Demo";
+</script>
