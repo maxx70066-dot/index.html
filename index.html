@@ -1,33 +1,41 @@
+<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <style>
-body{margin:0;padding:20px;text-align:center;
- font-family:sans-serif;color:white;
- background:linear-gradient(#1e3a8a,#0f172a)}
-.box{display:inline-block;width:60px;margin:3px;
- padding:10px;border-radius:12px;background:#0004}
+body{margin:0;padding:20px;text-align:center;font-family:sans-serif;color:white;min-height:100vh;background:linear-gradient(#1e3a8a,#0f172a)}
+.box{display:inline-block;width:60px;margin:3px;padding:10px;border-radius:12px;background:#0004}
 .box b{display:block;font-size:26px;color:#38bdf8}
-#menu{position:fixed;bottom:0;left:0;right:0;
- display:flex;background:#020617}
-#menu button{flex:1;padding:18px;border:0;
- background:none;color:white}
+#menu{position:fixed;bottom:0;left:0;right:0;display:flex;background:#020617}
+#menu button{flex:1;padding:18px;border:0;background:none;color:white}
 #menu button.on{color:#38bdf8}
+.card{border-radius:22px;overflow:hidden;background:#172554;border:1px solid #38bdf855;margin-bottom:80px}
+.pic{font-size:110px;background:linear-gradient(#f8fafc,#94a3b8);padding:20px}
+.info{padding:16px;text-align:left}
+#clock{text-align:center}
+.row{display:flex;justify-content:space-between;margin:14px 0 6px}
+.bar{height:8px;border-radius:8px;background:#fff2}
+.bar div{width:40%;height:8px;border-radius:8px;background:#38bdf8}
+.big{width:100%;margin-top:16px;padding:16px;border:0;border-radius:14px;font-size:18px;font-weight:bold;color:#0f172a;background:#38bdf8}
+.card[hidden]{display:none}
 </style>
-
 <p>DEMO: practice only</p>
 <h2 id="page"></h2>
-<p style="font-size:80px">🚙</p>
-<div id="clock"></div>
+<div id="home" class="card">
+  <div class="pic">🚙</div>
+  <div class="info">
+    <h3>DEMO CAR 1</h3>
+    <div id="clock"></div>
+    <div class="row"><span id="sold"></span><span>40%</span></div>
+    <div class="bar"><div></div></div>
+    <button id="try" class="big"></button>
+  </div>
+</div>
 <div id="menu"></div>
-
 <script>
 const words = {
- om:[["Mana","Konkolaataa","Eenyummaa"],
-     ["Guyyaa","Sa'aatii","Daqiiqaa","Sekondii"]],
- am:[["መነሻ","መኪናዎች","መገለጫ"],
-     ["ቀን","ሰዓት","ደቂቃ","ሰከንድ"]],
- en:[["Home","Cars","Profile"],
-     ["Days","Hours","Min","Sec"]]
+  om: [["Mana", "Konkolaataa", "Eenyummaa"], ["Guyyaa", "Sa'aatii", "Daqiiqaa", "Sekondii"]],
+  am: [["መነሻ", "መኪናዎች", "መገለጫ"], ["ቀን", "ሰዓት", "ደቂቃ", "ሰከንድ"]],
+  en: [["Home", "Cars", "Profile"], ["Days", "Hours", "Min", "Sec"]]
 };
 const lang = new URLSearchParams(location.search).get("lang");
 const [tabs, units] = words[lang] || words.en;
@@ -35,25 +43,42 @@ const [tabs, units] = words[lang] || words.en;
 // countdown end date
 const end = new Date("2027-01-10T18:00:00+03:00");
 
-function tick(){
- let s = Math.max(0, Math.floor((end - Date.now())/1000));
- const v = [s/86400, s/3600%24, s/60%60, s%60];
- clock.innerHTML = v.map((n,i) =>
-  <div class="box"><b>${Math.floor(n)}</b>${units[i]}</div>
- ).join("");
-}
-tick(); setInterval(tick, 1000);
+const extra = {
+  om: ["40 / 100 (fakkeenya)", "Yaali (DEMO)"],
+  am: ["40 / 100 (ምሳሌ)", "ይሞክሩ (DEMO)"],
+  en: ["40 / 100 (sample)", "Try (DEMO)"]
+};
+const words2 = extra[lang] || extra.en;
+document.getElementById("sold").textContent = words2[0];
+const tryBtn = document.getElementById("try");
+tryBtn.textContent = words2[1];
+tryBtn.onclick = () => { tryBtn.textContent = "✅ DEMO"; };
+const home = document.getElementById("home");
 
-tabs.forEach((text,i) => {
- const btn = document.createElement("button");
- btn.textContent = text;
- btn.onclick = () => {
-  page.textContent = text;
-  clock.hidden = i !== 0;
-  for (const x of menu.children) x.className = "";
-  btn.className = "on";
- };
- menu.append(btn);
+const title = document.getElementById("page");
+const clockBox = document.getElementById("clock");
+const menuBar = document.getElementById("menu");
+
+function tick() {
+  const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+  const v = [s / 86400, s / 3600 % 24, s / 60 % 60, s % 60];
+  clockBox.innerHTML = v.map((n, i) =>
+    '<div class="box"><b>' + Math.floor(n) + '</b>' + units[i] + '</div>'
+  ).join("");
+}
+tick();
+setInterval(tick, 1000);
+
+tabs.forEach((text, i) => {
+  const btn = document.createElement("button");
+  btn.textContent = ["🏠", "🚗", "👤"][i] + " " + text;
+  btn.onclick = () => {
+    title.textContent = text;
+    home.hidden = i !== 0;
+    for (const x of menuBar.children) x.className = "";
+    btn.className = "on";
+  };
+  menuBar.append(btn);
 });
-menu.children[0].click();
+menuBar.children[0].click();
 </script>
