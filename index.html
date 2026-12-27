@@ -21,7 +21,11 @@ body{margin:0;padding:20px;text-align:center;font-family:sans-serif;color:white;
 <p>DEMO: practice only</p>
 <h2 id="page"></h2>
 <div id="home" class="card">
-  <div class="pic">🚙</div>
+<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory">
+  <img src="car1.jpg" style="width:100%;flex-shrink:0;scroll-snap-align:start">
+  <img src="car2.jpg" style="width:100%;flex-shrink:0;scroll-snap-align:start">
+  <img src="car3.jpg" style="width:100%;flex-shrink:0;scroll-snap-align:start">
+</div>
   <div class="info">
     <h3>DEMO CAR 1</h3>
     <div id="clock"></div>
