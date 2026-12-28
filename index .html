@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<style>
+body{margin:0;padding:20px;text-align:center;font-family:sans-serif;color:white;min-height:100vh;background:linear-gradient(#065f46,#04130d)}
+.box{display:inline-block;width:60px;margin:3px;padding:10px;border-radius:12px;background:#0004}
+.box b{display:block;font-size:26px;color:#facc15}
+#menu{position:fixed;bottom:0;left:0;right:0;display:flex;background:#111111}
+#menu button{flex:1;padding:18px;border:0;background:none;color:white}
+#menu button.on{color:#facc15}
+.card{border-radius:22px;overflow:hidden;background:#064e3b;border:1px solid #facc1555;margin-bottom:20px}
+.pic{font-size:110px;background:linear-gradient(#f8fafc,#94a3b8);padding:20px}
+.info{padding:16px;text-align:left}
+#clock{text-align:center}
+.row{display:flex;justify-content:space-between;margin:14px 0 6px}
+.bar{height:8px;border-radius:8px;background:#fff2}
+.bar div{width:40%;height:8px;border-radius:8px;background:#facc15}
+.big{width:100%;margin-top:16px;padding:16px;border:0;border-radius:14px;font-size:18px;font-weight:bold;color:#04130d;background:#facc15}
+.card[hidden]{display:none}
+#home{padding-bottom:70px}
+#home[hidden]{display:none}
+#search{box-sizing:border-box;width:100%;padding:14px;margin-bottom:14px;border:0;border-radius:14px;font-size:16px}
+#cars[hidden],#profile[hidden]{display:none}
+</style>
+<p>DEMO: practice only</p>
+<h2 id="page"></h2>
+<div id="home"></div>
+
+<div id="cars" hidden>
+  <!-- CARS PAGE: search by car name -->
+  <input id="search" placeholder="🔍 Search car name">
+  <div class="card item"><div class="info"><h3>DEMO CAR 1</h3><p>Color: White</p></div></div>
+  <div class="card item"><div class="info"><h3>DEMO CAR 2</h3><p>Color: Blue</p></div></div>
+  <div class="card item"><div class="info"><h3>DEMO CAR 3</h3><p>Color: Red</p></div></div>
+</div>
+
+<div id="profile" hidden>
+  <!-- PROFILE PAGE: shows your Telegram first name -->
+  <div class="card"><div class="info" style="text-align:center">
+    <p style="font-size:60px">👤</p>
+    <h3 id="user">Demo User</h3>
+    <p>Practice profile</p>
+  </div></div>
+</div>
+
+<div id="menu"></div>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+const me = window.Telegram?.WebApp?.initDataUnsafe?.user;
+if (me) document.getElementById("user").textContent = me.first_name;
+
+document.getElementById("search").oninput = (e) => {
+  const q = e.target.value.toLowerCase();
+  for (const item of document.querySelectorAll(".item"))
+    item.hidden = !item.textContent.toLowerCase().includes(q);
+};
+const words = {
+  om: [["Mana", "Konkolaataa", "Eenyummaa"], ["Guyyaa", "Sa'aatii", "Daqiiqaa", "Sekondii"]],
+  am: [["መነሻ", "መኪናዎች", "መገለጫ"], ["ቀን", "ሰዓት", "ደቂቃ", "ሰከንድ"]],
+  en: [["Home", "Cars", "Profile"], ["Days", "Hours", "Min", "Sec"]]
+};
+const lang = new URLSearchParams(location.search).get("lang");
+const [tabs, units] = words[lang] || words.en;
+
+// your cars: photo, name, countdown end date
+const cars = [
+  ["car1.jpg", "DEMO CAR 1", "2027-01-10T18:00:00+03:00"],
+  ["car2.jpg", "DEMO CAR 2", "2027-01-17T18:00:00+03:00"],
+  ["car3.jpg", "DEMO CAR 3", "2027-01-24T18:00:00+03:00"]
+];
+
+const title = document.getElementById("page");
+const home = document.getElementById("home");
+const menuBar = document.getElementById("menu");
+
+home.innerHTML = cars.map((car, i) =>
+  '<div class="card"><img src="' + car[0] + '" style="width:100%;display:block">' +
+  '<div class="info"><h3>' + car[1] + '</h3><div id="clock' + i + '"></div></div></div>'
+).join("");
+
+function tick() {
+  cars.forEach((car, i) => {
+    const s = Math.max(0, Math.floor((new Date(car[2]) - Date.now()) / 1000));
+    const v = [s / 86400, s / 3600 % 24, s / 60 % 60, s % 60];
+    document.getElementById("clock" + i).innerHTML = v.map((n, j) =>
+      '<div class="box"><b>' + Math.floor(n) + '</b>' + units[j] + '</div>'
+    ).join("");
+  });
+}
+tick();
+setInterval(tick, 1000);
+
+tabs.forEach((text, i) => {
+  const btn = document.createElement("button");
+  btn.textContent = ["🏠", "🚗", "👤"][i] + " " + text;
+  btn.onclick = () => {
+    title.textContent = text;
+    home.hidden = i !== 0;
+    document.getElementById("cars").hidden = i !== 1;
+    document.getElementById("profile").hidden = i !== 2;
+    for (const x of menuBar.children) x.className = "";
+    btn.className = "on";
+  };
+  menuBar.append(btn);
+});
+menuBar.children[0].click();
+</script>
