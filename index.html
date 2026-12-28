@@ -9,8 +9,6 @@
   --accent-green:#00C896; --border-gold:#957B32; --dark-charcoal:#131B16;
 }
 body{margin:0;padding:20px;text-align:center;font-family:sans-serif;color:white;min-height:100vh;background:linear-gradient(#065f46,#04130d)}
-.box{display:inline-block;width:60px;margin:3px;padding:10px;border-radius:12px;background:#0004}
-.box b{display:block;font-size:26px;color:#facc15}
 .card{border-radius:22px;overflow:hidden;background:#064e3b;border:1px solid #facc1555;margin-bottom:20px}
 .pic{font-size:110px;background:linear-gradient(#f8fafc,#94a3b8);padding:20px}
 .info{padding:16px;text-align:left}
@@ -27,8 +25,6 @@ body{margin:0;padding:20px;text-align:center;font-family:sans-serif;color:white;
 body{color:var(--text-primary);background:var(--background)}
 .card{background:linear-gradient(var(--secondary-background),var(--card-background));border-color:var(--border-gold)}
 .info p{color:var(--text-secondary)}
-.box{background:var(--dark-charcoal);border:1px solid var(--border-gold);width:58px}
-.box b{color:var(--primary-yellow)}
 #page{color:var(--accent-green)}
 #search{background:var(--dark-charcoal);color:var(--text-primary);border:1px solid var(--border-gold)}
 #search::placeholder{color:var(--text-muted)}
@@ -40,10 +36,23 @@ body{padding-bottom:120px}
 /* the golden glow on the selected button */
 #menu button.on{color:#FFCC18;background:#FFCC181f;border-color:#FFCC1855;box-shadow:0 0 18px #FFCC1840}
 #menu button:active{transform:scale(.94)}
+/* small countdown */
+[id^="clock"]{display:flex;justify-content:center;align-items:center;gap:6px}
+.box{width:54px;padding:7px 0;border-radius:10px;background:#131B16;border:1px solid #957B3255;text-align:center}
+.box b{display:block;font-size:20px;color:#FFCC18}
+.box small{font-size:10px;color:#B8BBBE}
+.colon{color:#FFCC18;font-weight:bold}
+/* 3 filter buttons */
+#chips{display:flex;gap:8px;margin-bottom:16px}
+#chips button{flex:1;padding:11px 4px;border-radius:30px;border:1px solid #ffffff14;background:#131B16;color:#e5e7eb;font-weight:bold;font-size:13px}
+#chips button.on{color:#131B16;background:linear-gradient(#FFCC18,#F0A811)}
 </style>
 <p>DEMO: practice only</p>
 <h2 id="page"></h2>
-<div id="home"></div>
+<div id="home">
+  <div id="chips"></div>
+  <div id="list"></div>
+</div>
 
 <div id="cars" hidden>
   <!-- CARS PAGE: search by car name -->
@@ -81,19 +90,19 @@ const words = {
 const lang = new URLSearchParams(location.search).get("lang");
 const [tabs, units] = words[lang] || words.en;
 
-// your cars: photo, name, countdown end date
+// your cars: photo, name, countdown end date, type
 const cars = [
-  ["car1.jpg", "jaguar of year", "2027-01-10T18:00:00+03:00"],
-  ["car2.jpg", "Bmw 120 +", "2027-01-17T18:00:00+03:00"],
-  ["car3.jpg", "Toyota tu", "2027-01-24T18:00:00+03:00"]
+  ["car1.jpg", "jaguar of year", "2027-01-10T18:00:00+03:00", "popular"],
+  ["car2.jpg", "Bmw 120 +", "2027-01-17T18:00:00+03:00", "new"],
+  ["car3.jpg", "Toyota tu", "2027-01-24T18:00:00+03:00", "popular"]
 ];
 
 const title = document.getElementById("page");
 const home = document.getElementById("home");
 const menuBar = document.getElementById("menu");
 
-home.innerHTML = cars.map((car, i) =>
-  '<div class="card"><img src="' + car[0] + '" style="width:100%;display:block">' +
+document.getElementById("list").innerHTML = cars.map((car, i) =>
+  '<div class="card" id="card' + i + '"><img src="' + car[0] + '" style="width:100%;display:block">' +
   '<div class="info"><h3>' + car[1] + '</h3><div id="clock' + i + '"></div></div></div>'
 ).join("");
 
@@ -102,12 +111,36 @@ function tick() {
     const s = Math.max(0, Math.floor((new Date(car[2]) - Date.now()) / 1000));
     const v = [s / 86400, s / 3600 % 24, s / 60 % 60, s % 60];
     document.getElementById("clock" + i).innerHTML = v.map((n, j) =>
-      '<div class="box"><b>' + Math.floor(n) + '</b>' + units[j] + '</div>'
-    ).join("");
+      '<div class="box"><b>' + String(Math.floor(n)).padStart(2, "0") +
+      '</b><small>' + units[j] + '</small></div>'
+    ).join('<span class="colon">:</span>');
   });
 }
 tick();
 setInterval(tick, 1000);
+
+// 3 buttons: all, popular, new
+const chipWords = {
+  om: ["Hunda", "Jaallatamaa", "Haaraa"],
+  am: ["ሁሉም", "ተወዳጅ", "አዲስ"],
+  en: ["All", "Popular", "New"]
+};
+const types = ["all", "popular", "new"];
+const chipBar = document.getElementById("chips");
+
+(chipWords[lang] || chipWords.en).forEach((text, i) => {
+  const chip = document.createElement("button");
+  chip.textContent = ["✨", "🔥", "📈"][i] + " " + text;
+  chip.onclick = () => {
+    cars.forEach((car, n) => {
+      document.getElementById("card" + n).hidden = i !== 0 && car[3] !== types[i];
+    });
+    for (const x of chipBar.children) x.className = "";
+    chip.className = "on";
+  };
+  chipBar.append(chip);
+});
+chipBar.children[0].click();
 
 // icons: home, ticket, person
 const icons = [
