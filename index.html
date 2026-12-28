@@ -11,9 +11,6 @@
 body{margin:0;padding:20px;text-align:center;font-family:sans-serif;color:white;min-height:100vh;background:linear-gradient(#065f46,#04130d)}
 .box{display:inline-block;width:60px;margin:3px;padding:10px;border-radius:12px;background:#0004}
 .box b{display:block;font-size:26px;color:#facc15}
-#menu{position:fixed;bottom:0;left:0;right:0;display:flex;background:#111111}
-#menu button{flex:1;padding:18px;border:0;background:none;color:white}
-#menu button.on{color:#facc15}
 .card{border-radius:22px;overflow:hidden;background:#064e3b;border:1px solid #facc1555;margin-bottom:20px}
 .pic{font-size:110px;background:linear-gradient(#f8fafc,#94a3b8);padding:20px}
 .info{padding:16px;text-align:left}
@@ -33,11 +30,16 @@ body{color:var(--text-primary);background:var(--background)}
 .box{background:var(--dark-charcoal);border:1px solid var(--border-gold);width:58px}
 .box b{color:var(--primary-yellow)}
 #page{color:var(--accent-green)}
-#menu{background:var(--dark-charcoal);border-top:1px solid var(--border-gold)}
-#menu button{color:var(--text-secondary)}
-#menu button.on{color:var(--dark-charcoal);font-weight:bold;background:linear-gradient(var(--button-gradient-start),var(--button-gradient-end))}
 #search{background:var(--dark-charcoal);color:var(--text-primary);border:1px solid var(--border-gold)}
 #search::placeholder{color:var(--text-muted)}
+/* floating bottom bar */
+body{padding-bottom:120px}
+#menu{position:fixed;left:14px;right:14px;bottom:14px;display:flex;padding:8px;border-radius:24px;background:#111418f2;border:1px solid #957B3266;box-shadow:0 8px 30px #000c}
+#menu button{flex:1;margin:0 10px;padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:13px;font-weight:bold;color:#e5e7eb;background:none;border:1px solid transparent;border-radius:16px;transition:all .25s;-webkit-tap-highlight-color:transparent}
+#menu svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* the golden glow on the selected button */
+#menu button.on{color:#FFCC18;background:#FFCC181f;border-color:#FFCC1855;box-shadow:0 0 18px #FFCC1840}
+#menu button:active{transform:scale(.94)}
 </style>
 <p>DEMO: practice only</p>
 <h2 id="page"></h2>
@@ -107,9 +109,16 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
+// icons: home, ticket, person
+const icons = [
+  '<path d="M4 11l8-7 8 7v9H4z M10 20v-6h4v6"/>',
+  '<path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z M14 7v2 M14 11v2 M14 15v2"/>',
+  '<circle cx="12" cy="8" r="4"/><path d="M5 21c0-4 3-6 7-6s7 2 7 6"/>'
+];
+
 tabs.forEach((text, i) => {
   const btn = document.createElement("button");
-  btn.textContent = ["🏠", "🚗", "👤"][i] + " " + text;
+  btn.innerHTML = "<svg viewBox='0 0 24 24'>" + icons[i] + "</svg><span>" + text + "</span>";
   btn.onclick = () => {
     title.textContent = text;
     home.hidden = i !== 0;
