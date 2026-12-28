@@ -2,38 +2,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <style>
-body{margin:0;padding:20px;text-align:center;font-family:sans-serif;color:white;min-height:100vh;background:linear-gradient(#1e3a8a,#0f172a)}
+body{margin:0;padding:20px;text-align:center;font-family:sans-serif;color:white;min-height:100vh;background:linear-gradient(#065f46,#04130d)}
 .box{display:inline-block;width:60px;margin:3px;padding:10px;border-radius:12px;background:#0004}
-.box b{display:block;font-size:26px;color:#38bdf8}
-#menu{position:fixed;bottom:0;left:0;right:0;display:flex;background:#020617}
+.box b{display:block;font-size:26px;color:#facc15}
+#menu{position:fixed;bottom:0;left:0;right:0;display:flex;background:#111111}
 #menu button{flex:1;padding:18px;border:0;background:none;color:white}
-#menu button.on{color:#38bdf8}
-.card{border-radius:22px;overflow:hidden;background:#172554;border:1px solid #38bdf855;margin-bottom:80px}
+#menu button.on{color:#facc15}
+.card{border-radius:22px;overflow:hidden;background:#064e3b;border:1px solid #facc1555;margin-bottom:20px}
 .pic{font-size:110px;background:linear-gradient(#f8fafc,#94a3b8);padding:20px}
 .info{padding:16px;text-align:left}
 #clock{text-align:center}
 .row{display:flex;justify-content:space-between;margin:14px 0 6px}
 .bar{height:8px;border-radius:8px;background:#fff2}
-.bar div{width:40%;height:8px;border-radius:8px;background:#38bdf8}
-.big{width:100%;margin-top:16px;padding:16px;border:0;border-radius:14px;font-size:18px;font-weight:bold;color:#0f172a;background:#38bdf8}
+.bar div{width:40%;height:8px;border-radius:8px;background:#facc15}
+.big{width:100%;margin-top:16px;padding:16px;border:0;border-radius:14px;font-size:18px;font-weight:bold;color:#04130d;background:#facc15}
 .card[hidden]{display:none}
+#home{padding-bottom:70px}
+#home[hidden]{display:none}
 </style>
 <p>DEMO: practice only</p>
 <h2 id="page"></h2>
-<div id="home" class="card">
-<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory">
-  <img src="car1.jpg" style="width:100%;flex-shrink:0;scroll-snap-align:start">
-  <img src="car2.jpg" style="width:100%;flex-shrink:0;scroll-snap-align:start">
-  <img src="car3.jpg" style="width:100%;flex-shrink:0;scroll-snap-align:start">
-</div>
-  <div class="info">
-    <h3>DEMO CAR 1</h3>
-    <div id="clock"></div>
-    <div class="row"><span id="sold"></span><span>40%</span></div>
-    <div class="bar"><div></div></div>
-    <button id="try" class="big"></button>
-  </div>
-</div>
+<div id="home"></div>
 <div id="menu"></div>
 <script>
 const words = {
@@ -44,31 +33,30 @@ const words = {
 const lang = new URLSearchParams(location.search).get("lang");
 const [tabs, units] = words[lang] || words.en;
 
-// countdown end date
-const end = new Date("2027-01-10T18:00:00+03:00");
-
-const extra = {
-  om: ["40 / 100 (fakkeenya)", "Yaali (DEMO)"],
-  am: ["40 / 100 (ምሳሌ)", "ይሞክሩ (DEMO)"],
-  en: ["40 / 100 (sample)", "Try (DEMO)"]
-};
-const words2 = extra[lang] || extra.en;
-document.getElementById("sold").textContent = words2[0];
-const tryBtn = document.getElementById("try");
-tryBtn.textContent = words2[1];
-tryBtn.onclick = () => { tryBtn.textContent = "✅ DEMO"; };
-const home = document.getElementById("home");
+// your cars: photo, name, countdown end date
+const cars = [
+  ["car1.jpg", "DEMO CAR 1", "2027-01-10T18:00:00+03:00"],
+  ["car2.jpg", "DEMO CAR 2", "2027-01-17T18:00:00+03:00"],
+  ["car3.jpg", "DEMO CAR 3", "2027-01-24T18:00:00+03:00"]
+];
 
 const title = document.getElementById("page");
-const clockBox = document.getElementById("clock");
+const home = document.getElementById("home");
 const menuBar = document.getElementById("menu");
 
+home.innerHTML = cars.map((car, i) =>
+  '<div class="card"><img src="' + car[0] + '" style="width:100%;display:block">' +
+  '<div class="info"><h3>' + car[1] + '</h3><div id="clock' + i + '"></div></div></div>'
+).join("");
+
 function tick() {
-  const s = Math.max(0, Math.floor((end - Date.now()) / 1000));
-  const v = [s / 86400, s / 3600 % 24, s / 60 % 60, s % 60];
-  clockBox.innerHTML = v.map((n, i) =>
-    '<div class="box"><b>' + Math.floor(n) + '</b>' + units[i] + '</div>'
-  ).join("");
+  cars.forEach((car, i) => {
+    const s = Math.max(0, Math.floor((new Date(car[2]) - Date.now()) / 1000));
+    const v = [s / 86400, s / 3600 % 24, s / 60 % 60, s % 60];
+    document.getElementById("clock" + i).innerHTML = v.map((n, j) =>
+      '<div class="box"><b>' + Math.floor(n) + '</b>' + units[j] + '</div>'
+    ).join("");
+  });
 }
 tick();
 setInterval(tick, 1000);
