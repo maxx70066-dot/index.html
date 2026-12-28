@@ -2,6 +2,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <style>
+:root{
+  --background:#07100D; --card-background:#093224; --secondary-background:#074E3A;
+  --primary-yellow:#FFCC18; --button-gradient-start:#FFCC18; --button-gradient-end:#F0A811;
+  --text-primary:#FFFFFF; --text-secondary:#B8BBBE; --text-muted:#526963;
+  --accent-green:#00C896; --border-gold:#957B32; --dark-charcoal:#131B16;
+}
 body{margin:0;padding:20px;text-align:center;font-family:sans-serif;color:white;min-height:100vh;background:linear-gradient(#065f46,#04130d)}
 .box{display:inline-block;width:60px;margin:3px;padding:10px;border-radius:12px;background:#0004}
 .box b{display:block;font-size:26px;color:#facc15}
@@ -21,6 +27,17 @@ body{margin:0;padding:20px;text-align:center;font-family:sans-serif;color:white;
 #home[hidden]{display:none}
 #search{box-sizing:border-box;width:100%;padding:14px;margin-bottom:14px;border:0;border-radius:14px;font-size:16px}
 #cars[hidden],#profile[hidden]{display:none}
+body{color:var(--text-primary);background:var(--background)}
+.card{background:linear-gradient(var(--secondary-background),var(--card-background));border-color:var(--border-gold)}
+.info p{color:var(--text-secondary)}
+.box{background:var(--dark-charcoal);border:1px solid var(--border-gold);width:58px}
+.box b{color:var(--primary-yellow)}
+#page{color:var(--accent-green)}
+#menu{background:var(--dark-charcoal);border-top:1px solid var(--border-gold)}
+#menu button{color:var(--text-secondary)}
+#menu button.on{color:var(--dark-charcoal);font-weight:bold;background:linear-gradient(var(--button-gradient-start),var(--button-gradient-end))}
+#search{background:var(--dark-charcoal);color:var(--text-primary);border:1px solid var(--border-gold)}
+#search::placeholder{color:var(--text-muted)}
 </style>
 <p>DEMO: practice only</p>
 <h2 id="page"></h2>
