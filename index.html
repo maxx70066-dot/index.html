@@ -19,25 +19,54 @@ body{margin:0;padding:20px;text-align:center;font-family:sans-serif;color:white;
 .card[hidden]{display:none}
 #home{padding-bottom:70px}
 #home[hidden]{display:none}
+#search{box-sizing:border-box;width:100%;padding:14px;margin-bottom:14px;border:0;border-radius:14px;font-size:16px}
+#cars[hidden],#profile[hidden]{display:none}
 </style>
 <p>DEMO: practice only</p>
 <h2 id="page"></h2>
 <div id="home"></div>
+
+<div id="cars" hidden>
+  <!-- CARS PAGE: search by car name -->
+  <input id="search" placeholder="🔍 Search car name">
+  <div class="card item"><div class="info"><h3>DEMO CAR 1</h3><p>Color: White</p></div></div>
+  <div class="card item"><div class="info"><h3>DEMO CAR 2</h3><p>Color: Blue</p></div></div>
+  <div class="card item"><div class="info"><h3>DEMO CAR 3</h3><p>Color: Red</p></div></div>
+</div>
+
+<div id="profile" hidden>
+  <!-- PROFILE PAGE: shows your Telegram first name -->
+  <div class="card"><div class="info" style="text-align:center">
+    <p style="font-size:60px">👤</p>
+    <h3 id="user">Demo User</h3>
+    <p>Practice profile</p>
+  </div></div>
+</div>
+
 <div id="menu"></div>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
+const me = window.Telegram?.WebApp?.initDataUnsafe?.user;
+if (me) document.getElementById("user").textContent = me.first_name;
+
+document.getElementById("search").oninput = (e) => {
+  const q = e.target.value.toLowerCase();
+  for (const item of document.querySelectorAll(".item"))
+    item.hidden = !item.textContent.toLowerCase().includes(q);
+};
 const words = {
-  om: [["Mana", "Konkolaataa", "Eenyummaa"], ["Guyyaa", "Sa'aatii", "Daqiiqaa", "Sekondii"]],
-  am: [["መነሻ", "መኪናዎች", "መገለጫ"], ["ቀን", "ሰዓት", "ደቂቃ", "ሰከንድ"]],
-  en: [["Home", "Cars", "Profile"], ["Days", "Hours", "Min", "Sec"]]
+  om: [["Mana", "Tikeettii", "Eenyummaa"], ["Guyyaa", "Sa'aatii", "Daqiiqaa", "Sekondii"]],
+  am: [["መነሻ", "ቲኬቶች", "መገለጫ"], ["ቀን", "ሰዓት", "ደቂቃ", "ሰከንድ"]],
+  en: [["Home", "Tickets", "Profile"], ["Days", "Hours", "Min", "Sec"]]
 };
 const lang = new URLSearchParams(location.search).get("lang");
 const [tabs, units] = words[lang] || words.en;
 
 // your cars: photo, name, countdown end date
 const cars = [
-  ["car1.jpg", "DEMO CAR 1", "2027-01-10T18:00:00+03:00"],
-  ["car2.jpg", "DEMO CAR 2", "2027-01-17T18:00:00+03:00"],
-  ["car3.jpg", "DEMO CAR 3", "2027-01-24T18:00:00+03:00"]
+  ["car1.jpg", "jaguar of year", "2027-01-10T18:00:00+03:00"],
+  ["car2.jpg", "Bmw 120 +", "2027-01-17T18:00:00+03:00"],
+  ["car3.jpg", "Toyota tu", "2027-01-24T18:00:00+03:00"]
 ];
 
 const title = document.getElementById("page");
@@ -67,6 +96,8 @@ tabs.forEach((text, i) => {
   btn.onclick = () => {
     title.textContent = text;
     home.hidden = i !== 0;
+    document.getElementById("cars").hidden = i !== 1;
+    document.getElementById("profile").hidden = i !== 2;
     for (const x of menuBar.children) x.className = "";
     btn.className = "on";
   };
